@@ -43,6 +43,7 @@ Skills extend Claude Code with domain-specific knowledge and commands. Each skil
 | [pr](skills/pr/) | `/pr` | Draft and apply a pull request or merge request description |
 | [dr_pepper](skills/dr_pepper/) | `/dr_pepper` | Audit documentation and code comments for accuracy, relevance, and necessity |
 | [nit](skills/nit/) | `/nit` | Triage PR review feedback — dedupe, group by locality, rank by severity, auto-resolve outdated threads |
+| [check](skills/check/) | `/check` | Assess one piece of review feedback — verify its claims, name the risk, rate severity, and propose research-backed fixes |
 | [guidance](skills/guidance/) | `/guidance` | Turn user feedback into high-level agent guidance and record it in AGENTS.md, splitting large guidance into docs/agents/ |
 | [retro](skills/retro/) | `/retro` | Mine Claude Code history and transcripts for recurring asks, workflows and friction, and propose skills, scripts, hooks and guidance |
 | [shortcut](skills/shortcut/) | `/shortcut` | Work with Shortcut project management via `shortcut-cli` |
@@ -94,6 +95,18 @@ Triages review feedback on a GitHub PR — filters out threads GitHub already ma
 - Groups remaining feedback by file, directory, or feature area, whichever fits the PR's diff
 - Ranks each row `blocking → major → minor → nit → question`, using the reviewer's own framing first and content second
 - Never posts a comment or reply — resolving already-outdated threads is its only mutation
+
+### check
+
+Takes a single piece of code review feedback (from a reviewer, `/nit`, or `/code-review`) and assesses it on its merits, so you can decide whether and how to act on it.
+
+**What it covers:**
+- Splits the finding into separate claims and verifies each against a primary source: the code, `git diff`/`blame` for "new" claims, the actual text of a cited rule (`CLAUDE.md`, `AGENTS.md`), and official docs for library behavior
+- Rates accuracy as `accurate`, `partly accurate`, `inaccurate`, or `unverifiable`, with evidence for each claim
+- Describes the concrete risk: trigger, effect, and who notices
+- Rates severity on the same scale as `/nit`, based on the verified risk rather than the reviewer's framing, and weighs the PR description
+- Proposes one to three high-level fixes, easiest first, each grounded in repo precedent or docs
+- Reports only. It never edits code or posts to a PR, and offers to apply the recommended fix afterward
 
 ### guidance
 
