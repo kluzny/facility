@@ -474,9 +474,12 @@ acli jira workitem link create [flags]
 | `--ignore-errors` | | Continue past failures |
 | `--yes` | | Skip confirmation |
 
+`--out` and `--in` work backwards from their names, and acli's success message states the opposite of what Jira stores; see Links in SKILL.md. Verify the direction with `link list` after creating a link.
+
 Examples:
 ```bash
-acli jira workitem link create --out KEY-123 --in KEY-456 --type Blocks
+# KEY-123 blocks KEY-456
+acli jira workitem link create --out KEY-456 --in KEY-123 --type Blocks
 acli jira workitem link create --from-json links.json
 ```
 

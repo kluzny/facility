@@ -119,6 +119,12 @@ Four top-level command groups:
 - Status names are project-specific. If transition fails, error lists valid statuses.
 - For custom fields, use `--from-json` with `additionalAttributes`. Generate template: `acli jira workitem create --generate-json` (see Common Patterns).
 
+### Links
+- **`--out` and `--in` work backwards from their names.** `link create` passes them straight to Jira's REST fields, where the work item on the outward side of the sentence goes in `inwardIssue`. For "A blocks B", run `link create --out B --in A --type Blocks`. Seen on `Blocks` and `Issue split`; assume it holds for every type.
+- **Don't trust acli's success message.** It reads the flags the intuitive way, so it states the opposite of what Jira stored.
+- **Verify every directional link** with `acli jira workitem link list --key A --json`, or by viewing the work item. If it's reversed, delete it by ID (`link delete --id`) and recreate it with the flags swapped.
+- Get exact type names from `acli jira workitem link type`; they vary by site (one site calls "Relates" `Related`).
+
 ## Common Patterns
 
 ### Output Formats
