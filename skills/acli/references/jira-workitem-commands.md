@@ -465,8 +465,8 @@ acli jira workitem link create [flags]
 
 | Flag | Type | Description |
 |------|------|-------------|
-| `--out` | string | Outward work item ID |
-| `--in` | string | Inward work item ID |
+| `--out` | string | Work item on the receiving side of the link (the B in "A blocks B") |
+| `--in` | string | Work item on the acting side of the link (the A in "A blocks B") |
 | `--type` | string | Link type (e.g., `Blocks`, `Cloners`, `Duplicate`) |
 | `--from-json` | string | Read link mapping from JSON file |
 | `--from-csv` | string | CSV with outward IDs, inward IDs, and link type |
