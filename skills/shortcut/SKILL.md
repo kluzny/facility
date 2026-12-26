@@ -40,7 +40,7 @@ short search -o <member> -s "In Progress" -y bug
 short search --epic <epic-id>
 short search -i <iteration-id>
 short search -f "%id\t%t\t%s\t%o"   # custom format
-short search -S my-saved-search      # load a saved workspace/search
+short workspace my-saved-search      # run a saved search (`short search -S <name>` saves one)
 ```
 
 ### View a Story

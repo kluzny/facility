@@ -13,7 +13,6 @@ gh requires authentication with a GitHub account. If commands fail with auth err
 1. Check status: `gh auth status`
 2. Instruct the user to run `gh auth login` interactively — never attempt login on their behalf
 3. For GitHub Enterprise: `gh auth login --hostname <host>`
-4. Print current token (do not store or commit it): `gh auth token`
 
 ## Defaults
 
