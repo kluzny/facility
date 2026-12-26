@@ -32,7 +32,7 @@ Pick the mode from what the user named, falling back to working-context defaults
 
 ## Phase 2 — Audit (subagent)
 
-Read `~/.claude/agents/dr-pepper-audit.md` and spawn an Agent whose prompt is that file's full contents, with the resolved scope appended, e.g.:
+Spawn the `dr-pepper-audit` agent (`subagent_type: "dr-pepper-audit"`) with the resolved scope as its prompt, e.g.:
 
 ```
 ## Scope for this run

@@ -8,7 +8,7 @@ allowed-tools: Read Bash(git push *) Bash(gh *) Bash(glab *) Agent
 
 ## Phase 1 — Draft (subagent)
 
-Read `~/.claude/agents/git-draft-pr.md` and spawn an Agent with its full contents as the prompt.
+Spawn the `git-draft-pr` agent (`subagent_type: "git-draft-pr"`) with the prompt "Draft a PR/MR description for the current branch."
 
 The agent returns a JSON object:
 

@@ -19,7 +19,7 @@ Do not run any `git add` command without the user's explicit choice.
 
 ## Phase 2 — Draft (subagent)
 
-Once staging is resolved, read `~/.claude/agents/git-draft-commit.md` and spawn an Agent with its full contents as the prompt.
+Once staging is resolved, spawn the `git-draft-commit` agent (`subagent_type: "git-draft-commit"`) with the prompt "Draft a commit message for the currently staged changes."
 
 The agent returns a JSON object:
 

@@ -64,7 +64,7 @@ Read individual files only when a finding depends on their content.
 
 Skip this step for `--quick`. Instead, read `<workdir>/sample.tsv` and the per-project `h_<slug>.tsv` files for the top projects.
 
-Otherwise, Glob `<workdir>/chunks/*.tsv`. Each chunk is ≤350KB of history rows packed by project. There are at most 4 chunks, and `meta.tsv` records how many older prompts were dropped to fit. Read `~/.claude/agents/retro-chunk-reader.md`, then spawn one Agent per chunk **in a single message** so they run in parallel. Each prompt is that file's full contents with this appended:
+Otherwise, Glob `<workdir>/chunks/*.tsv`. Each chunk is ≤350KB of history rows packed by project. There are at most 4 chunks, and `meta.tsv` records how many older prompts were dropped to fit. Spawn one `retro-chunk-reader` agent (`subagent_type: "retro-chunk-reader"`) per chunk **in a single message** so they run in parallel. Each prompt is:
 
 ```
 Chunk file: <workdir>/chunks/chunk_NN.tsv
