@@ -24,7 +24,7 @@ glab requires authentication with a GitLab account. If commands fail with auth e
 
 ## Command Execution Policy
 
-**Run freely (read-only):** `glab mr list`, `glab mr view`, `glab mr diff`, `glab mr status`, `glab issue list`, `glab issue view`, `glab pipeline list`, `glab pipeline view`, `glab pipeline status`, `glab ci view`, `glab ci list`, `glab repo view`, `glab release list`, `glab release view`, `glab variable list`, `glab auth status`, `glab api` with `GET`
+**Run freely (read-only):** `glab mr list`, `glab mr view`, `glab mr diff`, `glab issue list`, `glab issue view`, `glab ci list`, `glab ci get`, `glab ci status`, `glab ci view`, `glab repo view`, `glab release list`, `glab release view`, `glab variable list`, `glab auth status`, `glab api` with `GET`
 
 **Require explicit user confirmation:**
 - `glab mr create` — opens a merge request (visible to the project)
@@ -34,7 +34,7 @@ glab requires authentication with a GitLab account. If commands fail with auth e
 - `glab mr note`, `glab issue note` — posts a comment (visible to others)
 - `glab issue create` — creates an issue
 - `glab issue close` / `glab issue delete` — changes or removes an issue
-- `glab pipeline run` / `glab pipeline retry` / `glab pipeline delete` — pipeline mutations
+- `glab ci run` / `glab ci retry` / `glab ci cancel` / `glab ci delete` (and the same under the deprecated `glab pipeline` alias) — pipeline mutations
 - `glab release create` / `glab release delete` — release operations
 - `glab variable set` / `glab variable delete` — CI/CD variable management
 - `glab repo fork` — forks a project
@@ -44,12 +44,9 @@ glab requires authentication with a GitLab account. If commands fail with auth e
 ### Merge Requests
 
 ```bash
-# Status overview
-glab mr status
-
 # List
 glab mr list
-glab mr list -s all --limit 20
+glab mr list --all --per-page 20
 glab mr list -a "@me" -l bug
 
 # View / diff
@@ -73,7 +70,7 @@ glab mr revoke 123
 # Merge
 glab mr merge 123 --squash --remove-source-branch
 glab mr merge 123 --rebase
-glab mr merge 123 --when-pipeline-succeeds
+glab mr merge 123 --auto-merge=false   # merge now; auto-merge is the default while a pipeline runs
 
 # Comment / update
 glab mr note 123 -m "Merging after the deploy window"
@@ -89,7 +86,7 @@ glab mr unsubscribe 123
 ```bash
 # List
 glab issue list
-glab issue list -s closed --limit 10
+glab issue list --closed --per-page 10
 glab issue list -l bug -a "@me"
 
 # View
@@ -113,28 +110,28 @@ glab issue update 42 -t "Updated title" -l "bug"
 
 ```bash
 # List pipelines
-glab pipeline list
-glab pipeline list -b main --status failed --limit 10
+glab ci list
+glab ci list --ref main --status failed --per-page 10
 
 # View pipeline details
-glab pipeline view 12345
-glab pipeline view -b main            # latest pipeline on a branch
+glab ci get -p 12345
+glab ci get -b main             # latest pipeline on a branch
 
 # Stream job logs (interactive picker if no job ID given)
-glab pipeline trace
-glab pipeline trace <job-id>
+glab ci trace
+glab ci trace <job-id>
 
 # Interactive TUI
 glab ci view
 glab ci view -b main
 
 # Trigger a new pipeline
-glab pipeline run
-glab pipeline run -b main -v "KEY=value"
+glab ci run
+glab ci run -b main --variables "KEY:value"
 
-# Retry / delete
-glab pipeline retry 12345
-glab pipeline delete 12345
+# Retry a job (takes a job ID or name, not a pipeline ID) / delete a pipeline
+glab ci retry <job-id>
+glab ci delete 12345
 ```
 
 ### Repos / Projects
@@ -146,21 +143,13 @@ glab repo view
 glab repo view -w                          # open current project in browser
 ```
 
-### Browse
-
-```bash
-glab browse                               # open project root in browser
-glab browse -b feature-x                  # open a specific branch
-glab browse 42                            # open issue #42
-```
-
 ### Releases
 
 ```bash
 glab release list
 glab release view v1.2.0
-glab release create v1.3.0 dist/*.tar.gz -n "Release notes" --ref main
-glab release download v1.2.0 -p "*.tar.gz" -D ./downloads
+glab release create v1.3.0 dist/*.tar.gz --notes "Release notes" --ref main
+glab release download v1.2.0 --asset-name "*.tar.gz" -D ./downloads
 ```
 
 ### CI/CD Variables
@@ -176,7 +165,7 @@ glab variable delete MY_TOKEN
 ```bash
 glab api projects/:fullpath/merge_requests
 glab api /user
-glab api --paginate projects/:fullpath/pipelines --jq '.[].id'
+glab api --paginate projects/:fullpath/pipelines | jq '.[].id'
 glab api projects/:fullpath/issues -X POST -f title="Bug" -f description="Details"
 ```
 

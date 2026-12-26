@@ -22,7 +22,7 @@ Run these commands in order:
 6. `git diff <base>...HEAD` — full code diff
 7. Check for an existing open PR/MR on the current branch:
    - GitHub: `gh pr list --head <branch> --state open --json number,title,url --limit 1`
-   - GitLab: `glab mr list --source-branch <branch> --state opened`
+   - GitLab: `glab mr list --source-branch <branch>`
    - Unknown platform: skip this step
 8. Parse the branch name for a ticket/story reference (case-insensitive):
    - `[A-Z]{2,10}-\d+` — e.g. `SC-123`, `PROJ-456`

@@ -20,10 +20,10 @@ glab issue create [flags]
 | `-l, --label <name>` | Add label (repeatable) |
 | `-m, --milestone <id\|title>` | Set milestone |
 | `-c, --confidential` | Mark as confidential |
-| `--linked-mr <id>` | Link to a merge request |
+| `--linked-mr <id>` | IID of a merge request in which to resolve all issues |
 | `--link-type <type>` | Link type: `relates_to`, `blocks`, `is_blocked_by` |
 | `--no-editor` | Skip opening editor for description |
-| `-w, --web` | Open creation form in browser |
+| `--web` | Open creation form in browser |
 
 ### `glab issue list`
 
@@ -33,17 +33,17 @@ glab issue list [flags]
 
 | Flag | Description |
 |------|-------------|
-| `-s, --state <state>` | `opened` (default), `closed`, `all` |
+| `-A, --all` / `-c, --closed` | State filter (default: open issues only) |
 | `-l, --label <name>` | Filter by label (repeatable) |
-| `-a, --author <username>` | Filter by author |
-| `-A, --assignee <username>` | Filter by assignee |
+| `--author <username>` | Filter by author |
+| `-a, --assignee <username>` | Filter by assignee |
 | `-m, --milestone <id\|title>` | Filter by milestone |
-| `-c, --confidential` | List confidential issues only |
-| `-t, --type <type>` | `issue`, `incident`, `test_case` |
-| `-i, --in <fields>` | Search in `title`, `description`, or `title,description` |
-| `--limit <n>` | Max results (default 30) |
-| `--page <n>` | Page number |
-| `-o, --output <format>` | `text` or `json` |
+| `-C, --confidential` | List confidential issues only |
+| `-t, --issue-type <type>` | `issue`, `incident`, `test_case` |
+| `--in <fields>` | With `--search <text>`, search in `title`, `description`, or `title,description` |
+| `-P, --per-page <n>` | Results per page (default 30) |
+| `-p, --page <n>` | Page number |
+| `-O, --output <format>` | `text` or `json` |
 | `-R, --repo <namespace/project>` | Target project |
 
 ### `glab issue view`
@@ -55,8 +55,8 @@ glab issue view <id> [flags]
 | Flag | Description |
 |------|-------------|
 | `-w, --web` | Open in browser |
-| `--comments` | Show comments |
-| `-o, --output <format>` | `text` or `json` |
+| `-c, --comments` | Show comments |
+| `-F, --output <format>` | `text` or `json` |
 
 ### `glab issue note` — Add a Comment
 
@@ -67,7 +67,7 @@ glab issue note <id> [flags]
 | Flag | Description |
 |------|-------------|
 | `-m, --message <text>` | Comment body |
-| `--unique` | Skip if identical note already exists |
+| `--internal` | Visible only to project members |
 
 ### `glab issue update`
 
@@ -79,14 +79,14 @@ glab issue update <id> [flags]
 |------|-------------|
 | `-t, --title <text>` | New title |
 | `-d, --description <text>` | New description |
-| `-a, --assignee <username>` | Set assignee (repeatable; `""` to unassign) |
+| `-a, --assignee <username>` | Set assignee (prefix with `!` or `-` to remove); `--unassign` clears all |
 | `-l, --label <name>` | Add label (repeatable) |
-| `--remove-label <name>` | Remove label (repeatable) |
-| `-m, --milestone <id>` | Set milestone (`0` to clear) |
+| `-u, --unlabel <name>` | Remove label (repeatable) |
+| `-m, --milestone <title>` | Set milestone (`0` to clear) |
 | `--lock-discussion` | Lock discussion |
 | `--unlock-discussion` | Unlock discussion |
-| `--confidential` | Mark as confidential |
-| `--public` | Remove confidential flag |
+| `-c, --confidential` | Mark as confidential |
+| `-p, --public` | Remove confidential flag |
 
 ### Close / reopen / delete / subscribe
 
@@ -100,55 +100,57 @@ glab issue unsubscribe <id>
 
 ---
 
-## `glab pipeline` / `glab ci` — CI/CD Pipelines
+## `glab ci` — CI/CD Pipelines
 
-`glab ci` is an alias group for common pipeline operations. `glab pipeline` provides the full surface.
+`glab pipeline` and `glab pipe` are deprecated aliases of `glab ci`.
 
-### `glab pipeline list`
+### `glab ci list`
 
 ```
-glab pipeline list [flags]
+glab ci list [flags]
 ```
 
 | Flag | Description |
 |------|-------------|
 | `-s, --status <status>` | `created`, `waiting_for_resource`, `preparing`, `pending`, `running`, `success`, `failed`, `canceled`, `skipped`, `manual`, `scheduled` |
-| `-b, --branch <branch>` | Filter by branch |
+| `-r, --ref <ref>` | Filter by branch or tag |
 | `-u, --username <username>` | Filter by triggering user |
-| `--limit <n>` | Max results (default 30) |
-| `--page <n>` | Page number |
-| `-o, --output <format>` | `text` or `json` |
+| `-P, --per-page <n>` | Results per page (default 20) |
+| `-p, --page <n>` | Page number |
+| `-F, --output <format>` | `text` or `json` |
 | `-R, --repo <namespace/project>` | Target project |
 
-### `glab pipeline view`
+### `glab ci get`
 
 ```
-glab pipeline view [<id>] [flags]
+glab ci get [flags]
 ```
 
-If no ID given, shows the latest pipeline for the current branch.
+Shows the latest pipeline for the current branch unless a branch or pipeline ID is given.
 
 | Flag | Description |
 |------|-------------|
 | `-b, --branch <branch>` | View latest pipeline on this branch |
-| `-o, --output <format>` | `text` or `json` |
+| `-p, --pipeline-id <id>` | View a specific pipeline |
+| `-d, --with-job-details` | Show extended job information |
+| `-F, --output <format>` | `text` or `json` |
 
-### `glab pipeline status`
+### `glab ci status`
 
 ```
-glab pipeline status [<id>] [flags]
+glab ci status [flags]
 ```
 
 | Flag | Description |
 |------|-------------|
 | `-b, --branch <branch>` | Check latest pipeline on this branch |
-| `--wait` | Block until pipeline finishes, then exit with its status |
-| `--live` | Stream status updates (alternative to `--wait`) |
+| `-w, --wait` | Block until pipeline finishes, without prompting |
+| `-l, --live` | Show status in real time until the pipeline ends (alternative to `--wait`) |
 
-### `glab pipeline trace` — Stream Job Logs
+### `glab ci trace` — Stream Job Logs
 
 ```
-glab pipeline trace [<job-id>] [flags]
+glab ci trace [<job-id>|<job-name>] [flags]
 ```
 
 If no job ID given, shows an interactive picker of jobs in the latest pipeline.
@@ -156,9 +158,8 @@ If no job ID given, shows an interactive picker of jobs in the latest pipeline.
 | Flag | Description |
 |------|-------------|
 | `-b, --branch <branch>` | Look up jobs from pipeline on this branch |
+| `-p, --pipeline-id <id>` | Look up jobs from this pipeline |
 | `-R, --repo <namespace/project>` | Target project |
-
-Alias: `glab ci trace [<job-id>]`
 
 ### `glab ci view` — Interactive TUI
 
@@ -171,39 +172,47 @@ Opens a terminal UI showing pipeline stages and jobs, with the ability to stream
 | Flag | Description |
 |------|-------------|
 | `-b, --branch <branch>` | View pipeline for this branch |
+| `-p, --pipelineid <id>` | View a specific pipeline |
 | `-R, --repo <namespace/project>` | Target project |
 
-### `glab pipeline run` — Trigger a Pipeline
+### `glab ci run` — Trigger a Pipeline
 
 ```
-glab pipeline run [flags]
+glab ci run [flags]
 ```
 
 | Flag | Description |
 |------|-------------|
-| `-b, --branch <branch>` | Run pipeline on this branch (default: current) |
-| `-v, --variables <key=value>` | Pipeline variable (repeatable) |
-| `-V, --variables-file <file>` | Load variables from file (JSON or YAML) |
-| `--ref <ref>` | Git ref to run on |
+| `-b, --branch <branch>` | Run pipeline on this branch or ref (default: current) |
+| `--variables <key:value>` | Pipeline variable (repeatable) |
+| `--variables-file <key:filename>` | Pass a file's contents as a file variable |
+| `-f, --variables-from <file>` | Load variables from a JSON array of `{"key", "value"}` objects |
+| `-i, --input <key:value>` | Pipeline input (repeatable) |
 | `-R, --repo <namespace/project>` | Target project |
 
-### `glab pipeline retry`
+### `glab ci retry` — Retry a Job
 
 ```
-glab pipeline retry <id> [flags]
+glab ci retry [<job-id>|<job-name>] [flags]
 ```
 
-Retries all failed jobs in the pipeline.
+Retries one job, not a whole pipeline. With no argument, shows an interactive picker.
 
-### `glab pipeline delete`
+| Flag | Description |
+|------|-------------|
+| `-b, --branch <branch>` | Branch to search for the job |
+| `-p, --pipeline-id <id>` | Pipeline to search for the job |
+
+### `glab ci delete`
 
 ```
-glab pipeline delete <id> [flags]
+glab ci delete <id> [flags]
 ```
 
 | Flag | Description |
 |------|-------------|
 | `-s, --status <status>` | Delete all pipelines with this status |
+| `--dry-run` | Show what would be deleted without deleting |
 | `-R, --repo <namespace/project>` | Target project |
 
 ### Examples
@@ -213,16 +222,16 @@ glab pipeline delete <id> [flags]
 glab ci view
 
 # Stream logs for the failing job (interactive picker)
-glab pipeline trace
+glab ci trace
 
 # Trigger a pipeline with variables
-glab pipeline run -b main -v "DEPLOY_ENV=staging" -v "SKIP_TESTS=false"
+glab ci run -b main --variables "DEPLOY_ENV:staging" --variables "SKIP_TESTS:false"
 
 # Wait until the pipeline finishes (useful in scripts)
-glab pipeline status --wait -b main
+glab ci status --wait -b main
 
-# Delete all failed pipelines
-glab pipeline delete --status failed
+# Delete all failed pipelines (preview with --dry-run first)
+glab ci delete --status failed
 ```
 
 ---
@@ -237,22 +246,23 @@ glab release create <tag> [<files>...] [flags]
 
 | Flag | Description |
 |------|-------------|
-| `-n, --notes <text>` | Release notes |
+| `-N, --notes <text>` | Release notes |
+| `-n, --name <text>` | Release title |
 | `-F, --notes-file <file>` | Read notes from file |
-| `--ref <branch\|sha>` | Git ref to tag (default: default branch) |
-| `--milestone <title>` | Link to milestone (repeatable) |
-| `--asset-link <json>` | Add asset link as JSON `{"name":"…","url":"…","type":"…"}` |
-| `--released-at <date>` | Override release date (ISO 8601) |
+| `-r, --ref <branch\|sha>` | Git ref to tag (default: default branch) |
+| `-m, --milestone <title>` | Link to milestone (repeatable) |
+| `-a, --assets-links <json>` | Add asset links as a JSON array: `[{"name":"…","url":"…","type":"…"}]` |
+| `-D, --released-at <date>` | Override release date (ISO 8601) |
 
 ### Other release sub-commands
 
 ```bash
-glab release list [--limit n] [-o json]
+glab release list [-P <per-page>] [-F json]
 glab release view <tag> [-w]
-glab release download <tag> [-p <glob>] [-D <dir>] [-a <asset-name>]
-glab release upload <tag> <file> [--name <n>] [--type package|runbook|image|other]
+glab release download [<tag>] [-n <asset-name-or-glob>] [-D <dir>]
+glab release upload <tag> [<files>...] [-a <assets-links-json>]
 glab release delete <tag> [--with-tag]
-glab release edit <tag> [--name <n>] [--notes <t>] [--released-at <date>]
+glab release create <existing-tag> --notes <text>   # updates the release; there is no edit command
 ```
 
 ---
@@ -268,14 +278,13 @@ glab variable list [flags]
 | Flag | Description |
 |------|-------------|
 | `-g, --group <name>` | Target a group instead of a project |
-| `-e, --env-scope <scope>` | Filter by environment scope |
-| `--page <n>`, `--per-page <n>` | Pagination |
+| `-p, --page <n>`, `-P, --per-page <n>` | Pagination |
 | `-R, --repo <namespace/project>` | Target project |
 
 ### `glab variable set`
 
 ```
-glab variable set <name> [flags]
+glab variable set <key> [<value>] [flags]
 ```
 
 | Flag | Description |
@@ -285,7 +294,7 @@ glab variable set <name> [flags]
 | `-p, --protected` | Only expose on protected branches/tags |
 | `-m, --masked` | Mask value in job logs (must meet masking rules) |
 | `-r, --raw` | Store as raw (no variable expansion) |
-| `-e, --scope <env>` | Environment scope (default `*` — all) |
+| `-s, --scope <env>` | Environment scope (default `*` — all) |
 | `-g, --group <name>` | Set at group level instead of project |
 | `-R, --repo <namespace/project>` | Target project |
 
@@ -297,7 +306,7 @@ glab variable delete <name> [flags]
 
 | Flag | Description |
 |------|-------------|
-| `-e, --scope <env>` | Environment scope to delete |
+| `-s, --scope <env>` | Environment scope to delete |
 | `-g, --group <name>` | Delete from group |
 | `-R, --repo <namespace/project>` | Target project |
 
@@ -309,9 +318,9 @@ glab variable get <name> [flags]
 
 | Flag | Description |
 |------|-------------|
-| `-e, --scope <env>` | Environment scope |
+| `-s, --scope <env>` | Environment scope |
 | `-g, --group <name>` | Get from group |
-| `-o, --output <format>` | `text` or `json` |
+| `-F, --output <format>` | `text` or `json` |
 
 ### Examples
 
@@ -337,10 +346,11 @@ glab variable delete OLD_SECRET
 ## `glab snippet` — Snippets
 
 ```bash
-glab snippet list [--limit n] [--visibility public|internal|private|all]
-glab snippet view <id> [-w]
-glab snippet create [--title t] [--description d] [--filename f] [--visibility v]
-glab snippet delete <id>
+glab snippet create -t <title> <file>... [-d <description>] [-f <filename>] [-v public|internal|private]
+
+# No list, view or delete command; use the API
+glab api snippets
+glab api snippets/<id>
 ```
 
 ---
@@ -356,11 +366,12 @@ glab api <endpoint> [flags]
 | Flag | Description |
 |------|-------------|
 | `-X, --method <method>` | HTTP method (default `GET`) |
-| `-f, --field <key=val>` | Request field — string or JSON (repeatable) |
+| `-f, --raw-field <key=val>` | String parameter (repeatable); switches the default method to `POST` |
+| `-F, --field <key=val>` | Like `-f`, but converts numbers, booleans, `null` and JSON arrays/objects; `@file` reads a file |
 | `-H, --header <key:val>` | Add request header (repeatable) |
 | `--input <file>` | Read request body from file (`-` for stdin) |
 | `--paginate` | Fetch all pages automatically |
-| `--jq <expr>` | Filter JSON output with jq |
+| `--output <format>` | `json` (default) or `ndjson`; there is no `--jq` flag, so pipe to `jq` |
 | `--silent` | Suppress output |
 | `--hostname <host>` | Target a specific GitLab hostname |
 
@@ -371,7 +382,7 @@ glab api <endpoint> [flags]
 glab api projects/:fullpath/merge_requests
 
 # List pipelines, extract IDs
-glab api --paginate projects/:fullpath/pipelines --jq '.[].id'
+glab api --paginate projects/:fullpath/pipelines | jq '.[].id'
 
 # Get current user
 glab api /user
@@ -385,8 +396,7 @@ glab api projects/:fullpath/issues -X POST \
 # Trigger a pipeline with variables
 glab api projects/:fullpath/pipeline -X POST \
   -f ref="main" \
-  -f "variables[][key]=MY_VAR" \
-  -f "variables[][value]=hello"
+  -F 'variables=[{"key":"MY_VAR","value":"hello"}]'
 
 # Get a specific merge request
 glab api projects/:fullpath/merge_requests/123
