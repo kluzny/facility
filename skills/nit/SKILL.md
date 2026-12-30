@@ -1,6 +1,7 @@
 ---
 name: nit
-description: Triage review feedback on a GitHub PR — review threads, review bodies, and PR comments, weighed against the PR description. Filters outdated threads, deduplicates repeated comments, groups the rest by code locality, and prints a severity-ranked table. Auto-resolves outdated threads; never posts replies.
+description: Triage review feedback on a GitHub PR — review threads, review bodies, and PR comments, weighed against the PR description. Filters outdated threads, deduplicates repeated comments, groups the rest by code locality, and prints a severity-ranked list of file:line findings (or the full table with `table`). Auto-resolves outdated threads; never posts replies.
+argument-hint: "[PR number or URL] [table]"
 disable-model-invocation: true
 allowed-tools: Bash(gh api graphql *) Bash(gh pr view *) Bash(git remote *) Bash(jq *)
 ---
@@ -20,7 +21,8 @@ allowed-tools: Bash(gh api graphql *) Bash(gh pr view *) Bash(git remote *) Bash
   multiple reviewers) into a single row noting how many threads it covers.
 - Groups the remaining live feedback by code locality — file, directory, or feature area,
   whichever groups the diff most usefully for this PR.
-- Ranks and prints the result as a severity table.
+- Ranks and prints the result as a severity-ordered list of `file:line - description` lines,
+  or as the full severity table when invoked with `table`.
 
 **This skill never comments or replies on a PR.** Its only mutation is resolving threads that
 GitHub has already flagged as outdated. It does not use `gh pr comment`, `gh pr review`, or `gh
@@ -40,6 +42,9 @@ outside what `/nit` does and point them at the `gh` or `pr` skill instead.
 issue comment`, or any other command that posts content to the PR.
 
 ## Phase 1 — Resolve the target PR
+
+Strip a `table` argument (any position, any case) before resolving the PR; it selects the table
+report in Phase 4 and is not part of the PR reference.
 
 - If given a URL like `https://github.com/<owner>/<repo>/pull/<number>`, parse owner/repo/number
   directly from the string — no API call needed.
@@ -136,7 +141,27 @@ All of this is analysis, not tool calls:
    - `covered` — set in step 2 only; the description already answers it, so at most the reviewer
      needs pointing at it
 
-## Phase 4 — Print the table
+## Phase 4 — Print the report
+
+Sort rows `blocking → major → minor → nit → question → covered`, most-severe first, in both
+formats.
+
+### Default — list
+
+Print one line per row, nothing else:
+
+```
+app/models/foo.rb:42 - Missing null check before `.bar` call
+spec/models/foo_spec.rb:10 - Prefer `let` over instance var in specs (×3)
+app/api/ - 400 on old query params breaks bookmarks — decided in description: old links unsupported
+```
+
+Use the thread's `path:line` (the first one for a deduplicated row, with `(×N)` after the
+description). Rows from review bodies or PR comments use the area the text names, or
+`(general)` when it names none. The description is the Feedback cell text from the table format,
+including its notes.
+
+### `table` — full table
 
 Print one markdown table, sorted `blocking → major → minor → nit → question → covered`,
 most-severe first:
@@ -147,7 +172,7 @@ most-severe first:
 | nit | `spec/` (×3) | Prefer `let` over instance var in specs | @bob |
 | covered | `app/api/` | 400 on old query params breaks bookmarks — decided in description: old links unsupported | @alice |
 
-Then print how many threads were outdated (going into the auto-resolve queue below), how many
+Then, in table format only, print how many threads were outdated (going into the auto-resolve queue below), how many
 were resolved already and skipped, how many review bodies and PR comments contributed rows, and
 how many rows the description covers or only loosely covers (`description names … but not this
 case`).

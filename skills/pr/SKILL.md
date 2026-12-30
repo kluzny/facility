@@ -20,13 +20,18 @@ The agent returns a JSON object:
   "existing_pr": null,
   "suggested_title": "Short PR title",
   "draft": "## Summary\n\n...\n\n## Key Changes\n\n- ...",
-  "ticket": "#3"
+  "ticket": "#3",
+  "preserved": ["Follow-up work", "Testing notes"]
 }
 ```
+
+When a PR/MR exists, the agent reads its current description and carries supplemental content (working notes, follow-up work, testing steps, links, checklists) into `draft`; `preserved` lists what it kept.
 
 ## Phase 2 — Preview and Confirm
 
 Show the **complete draft text** verbatim — exactly as it would appear in the PR/MR description. Do not summarize or describe it.
+
+If `preserved` is non-empty, list those sections after the draft so the user can confirm nothing from the existing description was lost. **Apply** replaces the whole description, so content missing from the draft is gone once applied.
 
 If the draft includes a `Closes #N` line, call it out explicitly and ask the user to confirm it refers to the correct issue before proceeding.
 
@@ -60,7 +65,7 @@ Then offer the appropriate actions based on platform and whether a PR/MR exists.
 - Do not attempt any gh or glab commands
 
 **Either platform:**
-- **Revise** — accept changes from the user and re-spawn the agent if the diff needs re-reading, otherwise revise the draft inline
+- **Revise** — accept changes from the user and re-spawn the agent if the diff needs re-reading, otherwise revise the draft inline, keeping any preserved content unless the user asks to remove it
 - **Cancel** — do nothing
 
 When constructing gh or glab commands, always pass multi-line body text via a heredoc to avoid shell quoting issues with quotes or special characters in the draft:
